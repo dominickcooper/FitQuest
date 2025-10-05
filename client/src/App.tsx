@@ -10,7 +10,8 @@ import DashboardPage from "@/pages/DashboardPage";
 import TrackPage from "@/pages/TrackPage";
 import BadgesPage from "@/pages/BadgesPage";
 import ProfilePage from "@/pages/ProfilePage";
-import { Home, TrendingUp, Award, User } from "lucide-react";
+import SocialPage from "@/pages/SocialPage";
+import { Home, TrendingUp, Award, User, Users } from "lucide-react";
 
 function Navigation() {
   const [location] = useLocation();
@@ -18,6 +19,7 @@ function Navigation() {
   const navItems = [
     { path: "/", label: "Dashboard", icon: Home, testId: "nav-dashboard" },
     { path: "/track", label: "Track", icon: TrendingUp, testId: "nav-track" },
+    { path: "/social", label: "Social", icon: Users, testId: "nav-social" },
     { path: "/badges", label: "Badges", icon: Award, testId: "nav-badges" },
     { path: "/profile", label: "Profile", icon: User, testId: "nav-profile" },
   ];
@@ -42,7 +44,7 @@ function Navigation() {
       </header>
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background md:hidden">
-        <div className="grid grid-cols-4 h-16">
+        <div className="grid grid-cols-5 h-16">
           {navItems.map(({ path, label, icon: Icon, testId }) => (
             <Link key={path} href={path}>
               <div
@@ -90,6 +92,7 @@ function Router() {
       <Switch>
         <Route path="/" component={DashboardPage} />
         <Route path="/track" component={TrackPage} />
+        <Route path="/social" component={SocialPage} />
         <Route path="/badges" component={BadgesPage} />
         <Route path="/profile" component={ProfilePage} />
         <Route>

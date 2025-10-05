@@ -4,7 +4,10 @@ import PointsDisplay from "@/components/PointsDisplay";
 import StreakDisplay from "@/components/StreakDisplay";
 import LevelProgress from "@/components/LevelProgress";
 import MetricCard from "@/components/MetricCard";
-import WeightChart from "@/components/WeightChart";
+import ProgressGraph from "@/components/ProgressGraph";
+import GoalProjection from "@/components/GoalProjection";
+import Leaderboard from "@/components/Leaderboard";
+import FriendsList from "@/components/FriendsList";
 import BadgeCard from "@/components/BadgeCard";
 import { Plus, Footprints, Flame as FlameIcon, Activity, TrendingDown, Award, Target, Zap } from "lucide-react";
 
@@ -24,6 +27,20 @@ export default function DashboardPage() {
     { icon: Award, name: "First Steps", description: "Log your first weight", unlocked: true },
     { icon: Target, name: "Consistent", description: "3-day streak", unlocked: true },
     { icon: Zap, name: "Active", description: "10k steps in a day", unlocked: false, progress: 8234, maxProgress: 10000 },
+  ];
+
+  const leaderboardEntries = [
+    { rank: 1, name: "Mike Johnson", points: 5420, weightLost: 12 },
+    { rank: 2, name: "Chris Evans", points: 4890, weightLost: 10 },
+    { rank: 3, name: "John Doe", points: 2450, weightLost: 4 },
+    { rank: 4, name: "Brad Cooper", points: 2100, weightLost: 3 },
+    { rank: 5, name: "Ryan Stone", points: 1850, weightLost: 2.5 },
+  ];
+
+  const friends = [
+    { id: 1, name: "Mike Johnson", streak: 21, level: 12 },
+    { id: 2, name: "Chris Evans", streak: 14, level: 10 },
+    { id: 3, name: "Brad Cooper", streak: 7, level: 6 },
   ];
 
   return (
@@ -53,7 +70,15 @@ export default function DashboardPage() {
         <MetricCard icon={TrendingDown} label="Weight Lost" value={4} unit="kg" color="success" />
       </div>
 
-      <WeightChart data={weightData} unit="kg" />
+      <div className="grid md:grid-cols-2 gap-6">
+        <ProgressGraph data={weightData} goalWeight={75} unit="kg" />
+        <GoalProjection currentWeight={81} goalWeight={75} avgWeeklyLoss={0.5} unit="kg" />
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        <Leaderboard entries={leaderboardEntries} currentUserId={3} />
+        <FriendsList friends={friends} />
+      </div>
 
       <div>
         <h2 className="text-xl font-semibold text-foreground mb-4 font-[Outfit]">Recent Badges</h2>

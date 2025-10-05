@@ -1,32 +1,32 @@
 # Design Guidelines: Gamified Weight & Fitness Tracking App
 
-## Design Approach: Reference-Based (Gamified Health Apps)
+## Design Approach: Masculine "Gym Bro" Aesthetic
 
-**Primary References**: Duolingo (gamification mastery), Strava (fitness achievements), Apple Fitness+ (premium health UI), Fitbit (comprehensive tracking)
+**Primary References**: WHOOP (bold performance tracking), Strong app (no-nonsense lifting), Tonal (premium strength), Reddit /r/fitness aesthetic
 
-**Core Principle**: Balance playful engagement with trustworthy health tracking - create motivation through game mechanics while maintaining credibility for health data.
+**Core Principle**: Bold, aggressive, performance-focused design that appeals to serious lifters. Dark backgrounds, sharp contrasts, metallic accents, and competitive elements.
 
 ---
 
 ## Color Palette
 
 **Light Mode:**
-- Primary Brand: 220 75% 50% (vibrant blue - trust and energy)
-- Success/Achievement: 142 70% 45% (emerald green - progress and health)
-- Warning/Streak: 25 90% 55% (energetic orange - urgency and motivation)
-- Background: 220 15% 98% (soft off-white)
-- Surface: 0 0% 100% (pure white cards)
-- Text Primary: 220 20% 15%
-- Text Secondary: 220 10% 45%
+- Primary Brand: 350 85% 45% (aggressive red - strength and power)
+- Success/Achievement: 142 60% 40% (dark green - gains and progress)
+- Warning/Streak: 25 95% 50% (intense orange - energy and urgency)
+- Background: 0 0% 96% (light gray concrete)
+- Surface: 0 0% 100% (white cards with strong shadows)
+- Text Primary: 0 0% 10%
+- Text Secondary: 0 0% 40%
 
 **Dark Mode:**
-- Primary Brand: 220 75% 55%
-- Success/Achievement: 142 65% 50%
-- Warning/Streak: 25 85% 60%
-- Background: 220 20% 8%
-- Surface: 220 15% 12%
-- Text Primary: 220 5% 95%
-- Text Secondary: 220 5% 65%
+- Primary Brand: 350 85% 50%
+- Success/Achievement: 142 55% 45%
+- Warning/Streak: 25 90% 55%
+- Background: 0 0% 8%
+- Surface: 0 0% 12%
+- Text Primary: 0 0% 95%
+- Text Secondary: 0 0% 65%
 
 ---
 
