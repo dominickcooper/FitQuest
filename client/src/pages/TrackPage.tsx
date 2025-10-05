@@ -8,6 +8,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, Scale, Activity, Footprints, Flame, TrendingUp } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function TrackPage() {
   const [date, setDate] = useState<Date>(new Date());
@@ -18,13 +20,72 @@ export default function TrackPage() {
   const [activeMinutes, setActiveMinutes] = useState("");
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const weightMutation = useMutation({
+    mutationFn: async (data: { weight: number; bodyFat?: number }) => {
+      const res = await apiRequest("POST", "/api/weight", data);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/weight"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      toast({
+        title: "Weight Logged! 🎉",
+        description: `+${data.pointsEarned} points earned`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const fitnessMutation = useMutation({
+    mutationFn: async (data: { steps?: number; caloriesBurned?: number; activeMinutes?: number }) => {
+      const res = await apiRequest("POST", "/api/fitness", data);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      toast({
+        title: "Fitness Metrics Logged! 🎉",
+        description: `+${data.pointsEarned} points earned`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Tracking data submitted", { date, weight, bodyFat, steps, calories, activeMinutes });
-    toast({
-      title: "Entry Logged! 🎉",
-      description: `+50 points earned for tracking your progress`,
-    });
+
+    if (weight) {
+      await weightMutation.mutateAsync({
+        weight: parseFloat(weight),
+        bodyFat: bodyFat ? parseFloat(bodyFat) : undefined,
+      });
+    }
+
+    if (steps || calories || activeMinutes) {
+      await fitnessMutation.mutateAsync({
+        steps: steps ? parseInt(steps) : undefined,
+        caloriesBurned: calories ? parseInt(calories) : undefined,
+        activeMinutes: activeMinutes ? parseInt(activeMinutes) : undefined,
+      });
+    }
+
+    setWeight("");
+    setBodyFat("");
+    setSteps("");
+    setCalories("");
+    setActiveMinutes("");
   };
 
   return (
@@ -136,8 +197,14 @@ export default function TrackPage() {
           </div>
         </Card>
 
-        <Button type="submit" size="lg" className="w-full" data-testid="button-submit-tracking">
-          Log Entry & Earn Points
+        <Button 
+          type="submit" 
+          size="lg" 
+          className="w-full" 
+          data-testid="button-submit-tracking"
+          disabled={weightMutation.isPending || fitnessMutation.isPending}
+        >
+          {weightMutation.isPending || fitnessMutation.isPending ? "Logging..." : "Log Entry & Earn Points"}
         </Button>
       </form>
     </div>

@@ -4,9 +4,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Heart, MessageCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface SocialPostProps {
-  id: number;
+  id: string;
   author: {
     name: string;
     avatar?: string;
@@ -30,6 +32,15 @@ export default function SocialPost({
   const [liked, setLiked] = useState(initialLiked);
   const [likes, setLikes] = useState(initialLikes);
 
+  const likeMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/posts/${id}/like`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+  });
+
   const handleLike = () => {
     if (liked) {
       setLikes(likes - 1);
@@ -38,7 +49,7 @@ export default function SocialPost({
       setLikes(likes + 1);
       setLiked(true);
     }
-    console.log(`Post ${id} ${liked ? 'unliked' : 'liked'}`);
+    likeMutation.mutate();
   };
 
   return (

@@ -2,56 +2,59 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import SocialPost from "@/components/SocialPost";
 import { ImagePlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+interface Post {
+  id: string;
+  caption: string;
+  imageUrl?: string;
+  createdAt: Date;
+  author: {
+    username: string;
+  };
+  likeCount: number;
+  isLiked: boolean;
+}
 
 export default function SocialPage() {
   const [caption, setCaption] = useState("");
   const { toast } = useToast();
 
-  //todo: remove mock functionality
-  const posts = [
-    {
-      id: 1,
-      author: { name: "Mike Johnson" },
-      caption: "Hit a new PR on deadlifts today! 405lbs x 5 reps 💪",
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      initialLikes: 24,
+  const { data: posts = [], isLoading } = useQuery<Post[]>({
+    queryKey: ["/api/posts"],
+  });
+
+  const createPostMutation = useMutation({
+    mutationFn: async (data: { caption: string }) => {
+      const res = await apiRequest("POST", "/api/posts", data);
+      return await res.json();
     },
-    {
-      id: 2,
-      author: { name: "Chris Evans" },
-      image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80",
-      caption: "Meal prep Sunday! Chicken, rice, and veggies for the whole week",
-      timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000),
-      initialLikes: 42,
-      initialLiked: true,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      toast({
+        title: "Post Created! 🎉",
+        description: `+${data.pointsEarned} points earned for sharing progress`,
+      });
+      setCaption("");
     },
-    {
-      id: 3,
-      author: { name: "Brad Cooper" },
-      image: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80",
-      caption: "Morning workout complete. Leg day never gets easier, you just get stronger 🦵",
-      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000),
-      initialLikes: 31,
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
     },
-    {
-      id: 4,
-      author: { name: "Ryan Stone" },
-      caption: "Down 10kg from my starting weight! Consistency is key bros 🔥",
-      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000),
-      initialLikes: 56,
-    },
-  ];
+  });
 
   const handlePost = () => {
-    console.log("Creating post:", caption);
-    toast({
-      title: "Post Created! 🎉",
-      description: "+25 points earned for sharing progress",
-    });
-    setCaption("");
+    if (!caption.trim()) return;
+    createPostMutation.mutate({ caption });
   };
 
   return (
@@ -73,19 +76,36 @@ export default function SocialPage() {
           </Button>
           <Button
             onClick={handlePost}
-            disabled={!caption}
+            disabled={!caption || createPostMutation.isPending}
             data-testid="button-create-post"
           >
-            Post
+            {createPostMutation.isPending ? "Posting..." : "Post"}
           </Button>
         </div>
       </Card>
 
-      <div className="space-y-4">
-        {posts.map((post) => (
-          <SocialPost key={post.id} {...post} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="space-y-4">
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-64" />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {posts.map((post) => (
+            <SocialPost 
+              key={post.id} 
+              id={post.id}
+              author={{ name: post.author.username }}
+              caption={post.caption}
+              image={post.imageUrl}
+              timestamp={new Date(post.createdAt)}
+              initialLikes={post.likeCount}
+              initialLiked={post.isLiked}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
